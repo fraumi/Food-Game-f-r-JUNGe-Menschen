@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Body Budget Challenge – Erwachsene</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --acc: #e85d2f;
+  --acc2: #f7a541;
+  --acc-light: #fff2ec;
+  --green: #2a9d5c;
+  --green-light: #e8f7ee;
+  --red: #d43f3f;
+  --red-light: #fceaea;
+  --yellow: #ffd23f;
+  --yellow-light: #fffbea;
+  --bg: #faf8f5;
+  --card: #ffffff;
+  --text: #1c1a17;
+  --muted: #7a7060;
+  --border: #e8e2d8;
+  --r: 16px;
+  --r-sm: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* HEADER */
+.hdr {
+  background: var(--text);
+  padding: 0.85rem 1.1rem;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 200;
+}
+.hdr-title { font-weight: 800; font-size: 1rem; color: white; line-height: 1.2; }
+.hdr-title small { font-size: 0.68rem; font-weight: 500; opacity: 0.55; display: block; letter-spacing: 0.3px; }
+.hdr-badge {
+  background: rgba(255,255,255,0.12);
+  border-radius: 50px; padding: 4px 12px;
+  color: white; font-weight: 700; font-size: 0.82rem;
+  white-space: nowrap; display: none;
+}
+
+.progress-strip { height: 4px; background: #2e2b25; position: sticky; top: 56px; z-index: 199; }
+.progress-fill { height: 100%; background: var(--acc2); transition: width 0.4s ease; }
+
+/* PHASES */
+.phase { display: none; padding: 1rem 0.9rem 5rem; }
+.phase.active { display: block; }
+
+/* PHASE HEADER */
+.phase-hdr { margin-bottom: 1.1rem; }
+.phase-eyebrow { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--acc); margin-bottom: 0.3rem; }
+.phase-title { font-size: 1.45rem; font-weight: 800; line-height: 1.15; color: var(--text); }
+.phase-sub { font-size: 0.83rem; color: var(--muted); margin-top: 0.35rem; line-height: 1.5; }
+
+/* FOOD GRID */
+.food-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.2rem; }
+.food-card {
+  background: var(--card);
+  border-radius: var(--r-sm);
+  border: 2px solid var(--border);
+  padding: 11px 10px 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  position: relative; user-select: none; -webkit-user-select: none;
+}
+.food-card:active { transform: scale(0.97); }
+.food-card.selected { border-color: var(--acc); background: var(--acc-light); }
+.food-card.selected::after {
+  content: '✓';
+  position: absolute; top: 7px; right: 8px;
+  background: var(--acc); color: white;
+  width: 20px; height: 20px; border-radius: 50%;
+  font-size: 11px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 20px; text-align: center;
+}
+.fc-emoji { font-size: 1.9rem; display: block; margin-bottom: 5px; line-height: 1; }
+.fc-name { font-weight: 700; font-size: 0.8rem; color: var(--text); line-height: 1.3; }
+.fc-hint { font-size: 0.69rem; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+
+/* TRAY */
+.tray-strip {
+  background: var(--card); border-radius: var(--r);
+  border: 1.5px solid var(--border);
+  padding: 0.75rem 1rem; margin-bottom: 1rem; min-height: 52px;
+}
+.tray-label { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 6px; }
+.tray-items { display: flex; flex-wrap: wrap; gap: 5px; }
+.tray-tag {
+  background: var(--acc-light); border: 1.5px solid var(--acc);
+  border-radius: 50px; padding: 3px 10px;
+  font-size: 0.74rem; font-weight: 700; color: var(--acc);
+  display: flex; align-items: center; gap: 4px;
+}
+.tray-empty { font-size: 0.79rem; color: var(--muted); }
+
+/* BUTTONS */
+.btn-next {
+  display: block; width: 100%; padding: 14px;
+  background: var(--text); color: white; border: none;
+  border-radius: var(--r); font-family: 'Outfit', sans-serif;
+  font-weight: 800; font-size: 1rem; cursor: pointer;
+  transition: transform 0.12s;
+}
+.btn-next:active { transform: scale(0.98); }
+.btn-reveal {
+  display: block; width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--acc), var(--acc2));
+  color: white; border: none; border-radius: var(--r);
+  font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1rem;
+  cursor: pointer; box-shadow: 0 4px 16px rgba(232,93,47,0.28);
+  transition: transform 0.12s; margin-top: 0.5rem;
+}
+.btn-reveal:active { transform: scale(0.98); }
+.btn-ghost {
+  display: block; width: 100%; padding: 11px; margin-top: 8px;
+  background: white; color: var(--muted);
+  border: 1.5px solid var(--border); border-radius: var(--r);
+  font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+}
+
+/* PROFILE */
+.pcard { background: var(--card); border-radius: var(--r); padding: 1.2rem; margin-bottom: 0.85rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+.pcard h3 { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 0.85rem; }
+.gender-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gender-btn {
+  padding: 13px 8px; border-radius: var(--r-sm);
+  border: 2px solid var(--border); background: var(--bg);
+  font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.9rem;
+  cursor: pointer; text-align: center; color: var(--muted); transition: all 0.18s;
+}
+.gender-btn .gi { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+.gender-btn.selected { border-color: var(--acc); background: var(--acc-light); color: var(--acc); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.fg { display: flex; flex-direction: column; gap: 5px; }
+.fg label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+.fg input, .fg select {
+  padding: 11px 12px; border-radius: var(--r-sm);
+  border: 2px solid var(--border);
+  font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 1rem;
+  color: var(--text); background: var(--bg); transition: border 0.18s; width: 100%;
+}
+.fg input:focus, .fg select:focus { outline: none; border-color: var(--acc); }
+.act-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.act-btn {
+  padding: 11px 5px; border-radius: var(--r-sm);
+  border: 2px solid var(--border); background: var(--bg);
+  font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.72rem;
+  cursor: pointer; text-align: center; color: var(--muted);
+  transition: all 0.18s; line-height: 1.4;
+}
+.act-btn .ai { font-size: 1.4rem; display: block; margin-bottom: 3px; }
+.act-btn small { display: block; font-size: 0.62rem; opacity: 0.75; margin-top: 2px; }
+.act-btn.selected { border-color: var(--acc); background: var(--acc-light); color: var(--acc); }
+
+/* STEP DOTS */
+.step-dots { display: flex; justify-content: center; gap: 8px; padding: 0.6rem 0 0.25rem; }
+.step-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
+.step-dot.done { background: var(--acc); }
+.step-dot.active { background: var(--text); transform: scale(1.2); }
+
+/* REVEAL */
+.reveal-hero {
+  background: var(--text); border-radius: var(--r);
+  padding: 1.6rem 1.2rem; color: white; text-align: center;
+  margin-bottom: 1rem; position: relative; overflow: hidden;
+}
+.reveal-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 20% 60%, rgba(232,93,47,0.25), transparent 55%),
+              radial-gradient(ellipse at 80% 40%, rgba(247,165,65,0.2), transparent 55%);
+  pointer-events: none;
+}
+.r-kcal { font-size: 3.6rem; font-weight: 900; line-height: 1; position: relative; }
+.r-kcal small { font-size: 1.1rem; font-weight: 600; opacity: 0.65; }
+.r-sub { font-size: 0.85rem; opacity: 0.7; margin: 5px 0 1.2rem; position: relative; }
+.r-bar-wrap { background: rgba(255,255,255,0.15); border-radius: 6px; height: 10px; overflow: hidden; margin-bottom: 6px; position: relative; }
+.r-bar-fill { height: 100%; border-radius: 6px; background: var(--acc2); transition: width 1.3s cubic-bezier(0.34,1.56,0.64,1); }
+.r-bar-labels { display: flex; justify-content: space-between; font-size: 0.66rem; opacity: 0.6; position: relative; }
+
+.verdict { border-radius: var(--r); padding: 1rem 1.1rem; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 600; line-height: 1.65; border: 2px solid; }
+.verdict.ok   { background: var(--green-light); color: #0f5e35; border-color: #9adcbc; }
+.verdict.low  { background: var(--red-light);   color: #7a1515; border-color: #f2aaaa; }
+.verdict.high { background: var(--acc-light);   color: #7a3500; border-color: #fdb896; }
+
+.fun-fact { background: var(--yellow-light); border: 2px solid var(--yellow); border-radius: var(--r); padding: 0.9rem 1rem; margin-bottom: 1rem; font-size: 0.84rem; color: #4a3800; line-height: 1.6; }
+
+.rcard { background: var(--card); border-radius: var(--r); padding: 1.1rem; margin-bottom: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+.rcard h3 { font-weight: 800; font-size: 0.9rem; margin-bottom: 0.9rem; color: var(--text); }
+
+.bmr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.bmr-tile { background: var(--bg); border-radius: var(--r-sm); padding: 0.85rem; text-align: center; }
+.bmr-tile .val { font-weight: 900; font-size: 1.35rem; color: var(--acc); }
+.bmr-tile .val small { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.bmr-tile .lbl { font-size: 0.7rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+.ngrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.npill { border-radius: 8px; padding: 7px 10px; font-weight: 700; font-size: 0.78rem; display: flex; align-items: center; gap: 6px; }
+.npill.ok   { background: var(--green-light); color: var(--green); }
+.npill.miss { background: var(--red-light);   color: var(--red); }
+
+.meal-section { margin-bottom: 1rem; }
+.meal-section h4 { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 7px; }
+.rtable { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.rtable tr { border-bottom: 1px solid var(--border); }
+.rtable tr:last-child { border-bottom: none; }
+.rtable td { padding: 7px 4px; color: var(--text); vertical-align: middle; }
+.rtable td:last-child { text-align: right; font-weight: 800; color: var(--acc); white-space: nowrap; min-width: 62px; }
+.fcell { display: flex; align-items: center; gap: 7px; }
+.fcell .fhint { color: var(--muted); font-size: 0.69rem; display: block; margin-top: 1px; }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-title">Body Budget Challenge <small>Erwachsenen-Edition</small></div>
+  <div class="hdr-badge" id="hdr-badge">Schritt <span id="hdr-step">1</span>/4</div>
+</div>
+<div class="progress-strip"><div class="progress-fill" id="prog-strip" style="width:0%"></div></div>
+
+<!-- ════ PHASE 0: PROFIL ════ -->
+<div class="phase active" id="phase0">
+  <div class="phase-hdr" style="margin-top:0.6rem">
+    <div class="phase-eyebrow">Body Budget Challenge</div>
+    <div class="phase-title">Was isst du<br>eigentlich wirklich?</div>
+    <div class="phase-sub">Stell dir einen typischen Tag zusammen – ganz ohne Kalorienzählen. Die Auflösung kommt erst am Ende. 🤫</div>
+  </div>
+
+  <div class="pcard">
+    <h3>Geschlecht</h3>
+    <div class="gender-row">
+      <button class="gender-btn selected" id="btn-m" onclick="selectGender('m')"><span class="gi">👨</span>Mann</button>
+      <button class="gender-btn" id="btn-f" onclick="selectGender('f')"><span class="gi">👩</span>Frau</button>
+    </div>
+  </div>
+
+  <div class="pcard">
+    <h3>Körperdaten</h3>
+    <div class="form-row">
+      <div class="fg"><label>Alter (Jahre)</label><input type="number" id="inp-age" min="18" max="80" value="35" inputmode="numeric"></div>
+      <div class="fg"><label>Gewicht (kg)</label><input type="number" id="inp-weight" min="40" max="180" value="72" inputmode="numeric"></div>
+    </div>
+    <div class="fg"><label>Größe (cm)</label><input type="number" id="inp-height" min="140" max="220" value="172" inputmode="numeric"></div>
+  </div>
+
+  <div class="pcard">
+    <h3>Wie aktiv bist du?</h3>
+    <div class="act-grid">
+      <button class="act-btn" data-val="1.2" onclick="selAct(this)"><span class="ai">🛋️</span>Kaum aktiv<small>Schreibtisch, kein Sport</small></button>
+      <button class="act-btn selected" data-val="1.55" onclick="selAct(this)"><span class="ai">🚶</span>Mäßig aktiv<small>1–3× Sport/Woche</small></button>
+      <button class="act-btn" data-val="1.725" onclick="selAct(this)"><span class="ai">🏃</span>Sehr aktiv<small>4–5× Sport/Woche</small></button>
+    </div>
+  </div>
+
+  <button class="btn-next" onclick="goPhase(1)">Weiter zum Frühstück ☀️</button>
+</div>
+
+<!-- ════ PHASE 1: FRÜHSTÜCK ════ -->
+<div class="phase" id="phase1">
+  <div class="step-dots" id="dots1"></div>
+  <div class="phase-hdr">
+    <div class="phase-eyebrow">Schritt 1 von 4</div>
+    <div class="phase-title">☀️ Frühstück</div>
+    <div class="phase-sub">Was landet morgens bei dir auf dem Tisch – oder im Auto?</div>
+  </div>
+  <div class="tray-strip"><div class="tray-label">Meine Auswahl</div><div class="tray-items" id="tray1"><span class="tray-empty">Noch nichts ausgewählt</span></div></div>
+  <div class="food-grid" id="grid1"></div>
+  <button class="btn-next" onclick="goPhase(2)">Weiter zu Snacks & Mittag →</button>
+  <button class="btn-ghost" onclick="goPhase(0)">← Profil ändern</button>
+</div>
+
+<!-- ════ PHASE 2: SNACKS ════ -->
+<div class="phase" id="phase2">
+  <div class="step-dots" id="dots2"></div>
+  <div class="phase-hdr">
+    <div class="phase-eyebrow">Schritt 2 von 4</div>
+    <div class="phase-title">☕ Snacks & Getränke</div>
+    <div class="phase-sub">Kaffee, Schreibtischsnacks, Mittagspause-Kleinigkeiten – alles zählt!</div>
+  </div>
+  <div class="tray-strip"><div class="tray-label">Meine Auswahl</div><div class="tray-items" id="tray2"><span class="tray-empty">Noch nichts ausgewählt</span></div></div>
+  <div class="food-grid" id="grid2"></div>
+  <button class="btn-next" onclick="goPhase(3)">Weiter zum Mittagessen →</button>
+  <button class="btn-ghost" onclick="goPhase(1)">← Zurück zum Frühstück</button>
+</div>
+
+<!-- ════ PHASE 3: MITTAGESSEN ════ -->
+<div class="phase" id="phase3">
+  <div class="step-dots" id="dots3"></div>
+  <div class="phase-hdr">
+    <div class="phase-eyebrow">Schritt 3 von 4</div>
+    <div class="phase-title">🍽️ Mittagessen</div>
+    <div class="phase-sub">Kantine, Bäcker, Lieferdienst, Meal Prep – was war's heute?</div>
+  </div>
+  <div class="tray-strip"><div class="tray-label">Meine Auswahl</div><div class="tray-items" id="tray3"><span class="tray-empty">Noch nichts ausgewählt</span></div></div>
+  <div class="food-grid" id="grid3"></div>
+  <button class="btn-next" onclick="goPhase(4)">Weiter zum Abendessen →</button>
+  <button class="btn-ghost" onclick="goPhase(2)">← Zurück zu Snacks</button>
+</div>
+
+<!-- ════ PHASE 4: ABENDESSEN ════ -->
+<div class="phase" id="phase4">
+  <div class="step-dots" id="dots4"></div>
+  <div class="phase-hdr">
+    <div class="phase-eyebrow">Schritt 4 von 4 – Fast geschafft!</div>
+    <div class="phase-title">🌙 Abendessen</div>
+    <div class="phase-sub">Was gab's heute Abend? Auch Getränke und Nachtisch nicht vergessen.</div>
+  </div>
+  <div class="tray-strip"><div class="tray-label">Meine Auswahl</div><div class="tray-items" id="tray4"><span class="tray-empty">Noch nichts ausgewählt</span></div></div>
+  <div class="food-grid" id="grid4"></div>
+  <button class="btn-reveal" onclick="showReveal()">🎉 Auflösung ansehen!</button>
+  <button class="btn-ghost" onclick="goPhase(3)">← Zurück zum Mittagessen</button>
+</div>
+
+<!-- ════ PHASE 5: AUFLÖSUNG ════ -->
+<div class="phase" id="phase5">
+  <div class="reveal-hero" id="reveal-hero"></div>
+  <div id="verdict-box"></div>
+  <div id="fun-fact-box"></div>
+  <div class="rcard" id="bmr-card"></div>
+  <div class="rcard" id="nutrient-card"></div>
+  <div class="rcard" id="food-list-card"></div>
+  <button class="btn-next" onclick="goPhase(1)" style="margin-top:0.5rem">🔄 Nochmal spielen</button>
+  <button class="btn-ghost" onclick="goPhase(0)">← Profil ändern</button>
+</div>
+
+<script>
+const FOODS = {
+  1: [ // Frühstück
+    {id:101, name:"Kein Frühstück",            emoji:"😴", kcal:0,   cat:"–",             hint:"Nur Kaffee oder direkt los"},
+    {id:102, name:"Toast mit Butter & Marmelade", emoji:"🍓", kcal:280, cat:"Kohlenhydrate", hint:"2 Scheiben"},
+    {id:103, name:"Toast mit Nutella",           emoji:"🍫", kcal:360, cat:"Fette",          hint:"2 Scheiben, dick bestrichen"},
+    {id:104, name:"Vollkornbrot mit Käse",       emoji:"🧀", kcal:300, cat:"Eiweiß",         hint:"2 Scheiben mit Gouda"},
+    {id:105, name:"Vollkornbrot mit Wurst",      emoji:"🥩", kcal:290, cat:"Eiweiß",         hint:"2 Scheiben"},
+    {id:106, name:"Brötchen mit Butter",         emoji:"🥖", kcal:280, cat:"Kohlenhydrate",  hint:"1 Brötchen"},
+    {id:107, name:"Croissant",                   emoji:"🥐", kcal:310, cat:"Fette",          hint:"1 Stück (80 g)"},
+    {id:108, name:"Haferflocken / Porridge",     emoji:"🌾", kcal:320, cat:"Kohlenhydrate",  hint:"Schüssel mit Milch (60 g + 200 ml)"},
+    {id:109, name:"Müsli mit Milch",             emoji:"🥣", kcal:350, cat:"Kohlenhydrate",  hint:"Schüssel (60 g + 200 ml)"},
+    {id:110, name:"Griechischer Joghurt",        emoji:"🫙", kcal:175, cat:"Eiweiß",         hint:"Großer Becher (200 g)"},
+    {id:111, name:"Joghurt mit Granola",         emoji:"🍯", kcal:390, cat:"Kohlenhydrate",  hint:"Becher + 40 g Granola"},
+    {id:112, name:"Rührei (2 Eier)",             emoji:"🍳", kcal:200, cat:"Eiweiß",         hint:"Mit etwas Butter"},
+    {id:113, name:"Spiegeleier + Speck",         emoji:"🥓", kcal:380, cat:"Eiweiß",         hint:"2 Eier + 2 Scheiben Speck"},
+    {id:114, name:"Avocado-Toast",               emoji:"🥑", kcal:350, cat:"Fette",          hint:"2 Scheiben Toast + ½ Avocado"},
+    {id:115, name:"Smoothie Bowl",               emoji:"🫐", kcal:380, cat:"Vitamine",       hint:"Großes Glas mit Toppings"},
+    {id:116, name:"Banane + Nüsse",              emoji:"🍌", kcal:210, cat:"Vitamine",       hint:"1 Banane + 1 Handvoll Nüsse"},
+    {id:117, name:"Protein-Shake",               emoji:"💪", kcal:220, cat:"Eiweiß",         hint:"1 Shaker (300 ml mit Milch)"},
+    {id:118, name:"Schwarzer Kaffee",            emoji:"☕", kcal:5,   cat:"Wasser",         hint:"1–2 Tassen"},
+    {id:119, name:"Kaffee mit Milch & Zucker",   emoji:"☕", kcal:65,  cat:"Kohlenhydrate",  hint:"1 Tasse"},
+    {id:120, name:"Cappuccino / Latte",          emoji:"☕", kcal:120, cat:"Eiweiß",         hint:"1 großer Becher (350 ml)"},
+    {id:121, name:"Orangensaft",                 emoji:"🍊", kcal:110, cat:"Vitamine",       hint:"1 Glas (250 ml)"},
+    {id:122, name:"Wasser",                      emoji:"💧", kcal:0,   cat:"Wasser",         hint:"1–2 Gläser"},
+    {id:123, name:"Pfannkuchen",                 emoji:"🥞", kcal:460, cat:"Kohlenhydrate",  hint:"3 Stück mit Sirup"},
+    {id:124, name:"Quark mit Früchten",          emoji:"🍓", kcal:190, cat:"Eiweiß",         hint:"Schüssel (200 g + Obst)"},
+  ],
+  2: [ // Snacks & Getränke
+    {id:201, name:"Kaffee schwarz (2. Tasse)",   emoji:"☕", kcal:5,   cat:"Wasser",         hint:"Im Büro"},
+    {id:202, name:"Latte Macchiato / Flat White", emoji:"🥛", kcal:180, cat:"Kohlenhydrate",  hint:"Großer Becher (400 ml)"},
+    {id:203, name:"Energy Drink",                emoji:"⚡", kcal:115, cat:"Kohlenhydrate",  hint:"1 Dose (250 ml)"},
+    {id:204, name:"Cola / Limo (0,5 l)",         emoji:"🥤", kcal:210, cat:"Kohlenhydrate",  hint:"Flasche"},
+    {id:205, name:"Wasser / Sprudel",            emoji:"💧", kcal:0,   cat:"Wasser",         hint:"0,5 l"},
+    {id:206, name:"Apfel oder Birne",            emoji:"🍎", kcal:80,  cat:"Vitamine",       hint:"1 mittelgroßes Stück"},
+    {id:207, name:"Banane",                      emoji:"🍌", kcal:105, cat:"Vitamine",       hint:"1 mittelgroße"},
+    {id:208, name:"Nüsse (Handvoll)",            emoji:"🥜", kcal:300, cat:"Fette",          hint:"1 Handvoll (50 g)"},
+    {id:209, name:"Studentenfutter",             emoji:"🥜", kcal:390, cat:"Fette",          hint:"1 große Handvoll (80 g)"},
+    {id:210, name:"Müsliriegel",                 emoji:"🌾", kcal:170, cat:"Kohlenhydrate",  hint:"1 Riegel"},
+    {id:211, name:"Proteinriegel",               emoji:"💪", kcal:200, cat:"Eiweiß",         hint:"1 Riegel (60 g)"},
+    {id:212, name:"Schokoriegel",                emoji:"🍫", kcal:250, cat:"Fette",          hint:"1 Riegel (50 g)"},
+    {id:213, name:"Schokolade (halbe Tafel)",    emoji:"🍫", kcal:265, cat:"Fette",          hint:"½ Tafel (50 g)"},
+    {id:214, name:"Chips (Tüte)",                emoji:"🥨", kcal:480, cat:"Fette",          hint:"1 Tüte (80 g)"},
+    {id:215, name:"Kekse / Gebäck",             emoji:"🍪", kcal:320, cat:"Fette",          hint:"4–5 Stück"},
+    {id:216, name:"Joghurt-Drink",               emoji:"🫙", kcal:110, cat:"Eiweiß",         hint:"1 Flasche (200 ml)"},
+    {id:217, name:"Smoothie (Flasche)",          emoji:"🥤", kcal:220, cat:"Vitamine",       hint:"1 Flasche (250 ml)"},
+    {id:218, name:"Weintrauben / Obst",          emoji:"🍇", kcal:90,  cat:"Vitamine",       hint:"1 Handvoll (100 g)"},
+    {id:219, name:"Möhren & Hummus",             emoji:"🥕", kcal:110, cat:"Vitamine",       hint:"Handvoll Möhren + 2 EL Hummus"},
+    {id:220, name:"Brezeln / Salzgebäck",        emoji:"🥨", kcal:290, cat:"Kohlenhydrate",  hint:"1 Tüte (50 g)"},
+    {id:221, name:"Kuchen / Muffin (Kollegin)", emoji:"🎂",  kcal:380, cat:"Fette",          hint:"1 Stück"},
+    {id:222, name:"Eis am Stiel",                emoji:"🍦", kcal:170, cat:"Fette",          hint:"1 Stück"},
+    {id:223, name:"Glas Wein (mittags)",         emoji:"🍷", kcal:125, cat:"Kohlenhydrate",  hint:"1 Glas (150 ml)"},
+    {id:224, name:"Nichts gegessen",             emoji:"😐", kcal:0,   cat:"–",             hint:"Keine Zeit / kein Hunger"},
+  ],
+  3: [ // Mittagessen
+    {id:301, name:"Nichts / übersprungen",       emoji:"😬", kcal:0,   cat:"–",             hint:"Durchgearbeitet"},
+    {id:302, name:"Salatbar (groß)",             emoji:"🥗", kcal:250, cat:"Vitamine",       hint:"Großer Teller, Dressing dabei"},
+    {id:303, name:"Suppe + Brot",                emoji:"🥣", kcal:320, cat:"Kohlenhydrate",  hint:"Teller Suppe + 1 Scheibe Brot"},
+    {id:304, name:"Sandwich / Baguette",         emoji:"🥖", kcal:440, cat:"Kohlenhydrate",  hint:"1 belegtes Baguette"},
+    {id:305, name:"Wrap (Huhn oder Gemüse)",     emoji:"🌯", kcal:470, cat:"Eiweiß",         hint:"1 großer Wrap"},
+    {id:306, name:"Kantine: Tagesmenü",          emoji:"🍽️", kcal:680, cat:"Kohlenhydrate",  hint:"Fleisch + Beilage + Salat"},
+    {id:307, name:"Pasta (Restaurant/Kantine)",  emoji:"🍝", kcal:620, cat:"Kohlenhydrate",  hint:"Normaler Teller"},
+    {id:308, name:"Caesar Salad mit Hähnchen",   emoji:"🥗", kcal:430, cat:"Eiweiß",         hint:"Großer Teller mit Dressing"},
+    {id:309, name:"Sushi (Take-Away)",           emoji:"🍱", kcal:450, cat:"Kohlenhydrate",  hint:"1 Box (ca. 300 g)"},
+    {id:310, name:"Döner Kebab",                 emoji:"🫔", kcal:630, cat:"Fette",          hint:"1 normaler Döner"},
+    {id:311, name:"Hamburger (Fast Food)",       emoji:"🍔", kcal:540, cat:"Fette",          hint:"1 Burger + Pommes"},
+    {id:312, name:"Pizza (2–3 Stück)",           emoji:"🍕", kcal:700, cat:"Fette",          hint:"Beim Italiener oder geliefert"},
+    {id:313, name:"Bowls / Poke Bowl",           emoji:"🥙", kcal:520, cat:"Vitamine",       hint:"Große Bowl"},
+    {id:314, name:"Schnitzel + Kartoffeln",      emoji:"🥩", kcal:720, cat:"Eiweiß",         hint:"Klassische Mittagsportion"},
+    {id:315, name:"Hähnchen + Reis + Gemüse",    emoji:"🍚", kcal:530, cat:"Eiweiß",         hint:"Meal-Prep-Dose oder Kantine"},
+    {id:316, name:"Falafel-Wrap / Veggie-Box",   emoji:"🧆", kcal:490, cat:"Kohlenhydrate",  hint:"1 Wrap mit Falafel"},
+    {id:317, name:"Reste von gestern Abend",     emoji:"🫙", kcal:450, cat:"Eiweiß",         hint:"Durchschnittliche Portion"},
+    {id:318, name:"Brötchen vom Bäcker",         emoji:"🥐", kcal:320, cat:"Kohlenhydrate",  hint:"1 belegtes Brötchen"},
+    {id:319, name:"Cola / Saft dazu (0,5 l)",    emoji:"🥤", kcal:210, cat:"Kohlenhydrate",  hint:"0,5-l-Flasche"},
+    {id:320, name:"Wasser dazu",                 emoji:"💧", kcal:0,   cat:"Wasser",         hint:"0,5 l"},
+  ],
+  4: [ // Abendessen
+    {id:401, name:"Nichts mehr gegessen",        emoji:"😴", kcal:0,   cat:"–",             hint:"War schon satt / zu spät / Diät"},
+    {id:402, name:"Brot + Käse + Wurst",         emoji:"🥪", kcal:430, cat:"Eiweiß",         hint:"2–3 Scheiben mit Belag"},
+    {id:403, name:"Pasta mit Tomatensoße",       emoji:"🍝", kcal:520, cat:"Kohlenhydrate",  hint:"Großer Teller"},
+    {id:404, name:"Pasta mit Sahnesoße/Pesto",   emoji:"🌿", kcal:650, cat:"Fette",          hint:"Großer Teller"},
+    {id:405, name:"Spaghetti Bolognese",         emoji:"🍝", kcal:600, cat:"Eiweiß",         hint:"Großer Teller"},
+    {id:406, name:"Pizza bestellt (½)",          emoji:"🍕", kcal:920, cat:"Fette",          hint:"3–4 Stücke einer 30-cm-Pizza"},
+    {id:407, name:"TK-Pizza (ganz)",             emoji:"🍕", kcal:830, cat:"Fette",          hint:"1 ganze TK-Pizza (400 g)"},
+    {id:408, name:"Döner",                       emoji:"🫔", kcal:650, cat:"Fette",          hint:"1 normaler Döner"},
+    {id:409, name:"Steak + Beilagen",            emoji:"🥩", kcal:650, cat:"Eiweiß",         hint:"200 g Steak + Salat"},
+    {id:410, name:"Lachs + Gemüse",              emoji:"🐟", kcal:380, cat:"Eiweiß",         hint:"150 g Lachs + Gemüse"},
+    {id:411, name:"Hähnchen-Curry + Reis",       emoji:"🍛", kcal:570, cat:"Eiweiß",         hint:"Normaler Teller"},
+    {id:412, name:"Gemüsepfanne + Reis",         emoji:"🥦", kcal:380, cat:"Vitamine",       hint:"Großer Teller"},
+    {id:413, name:"Suppe selbst gemacht",        emoji:"🥣", kcal:250, cat:"Vitamine",       hint:"Großer Teller"},
+    {id:414, name:"Burger selbst gemacht",       emoji:"🍔", kcal:620, cat:"Fette",          hint:"1 Burger mit Pommes"},
+    {id:415, name:"Wraps / Burritos",            emoji:"🌯", kcal:510, cat:"Eiweiß",         hint:"1–2 Wraps"},
+    {id:416, name:"Gyros + Pommes",              emoji:"🥙", kcal:770, cat:"Fette",          hint:"Teller"},
+    {id:417, name:"Sushi bestellt",              emoji:"🍱", kcal:550, cat:"Kohlenhydrate",  hint:"1 Box (ca. 380 g)"},
+    {id:418, name:"Instantnudeln / Ramen",       emoji:"🍜", kcal:400, cat:"Kohlenhydrate",  hint:"1 Packung"},
+    {id:419, name:"Käsefondue / Raclette",       emoji:"🫕", kcal:700, cat:"Fette",          hint:"Normale Portion"},
+    // Getränke Abend
+    {id:420, name:"Wasser zum Essen",            emoji:"💧", kcal:0,   cat:"Wasser",         hint:"2 Gläser"},
+    {id:421, name:"Glas Wein (1 Glas)",          emoji:"🍷", kcal:125, cat:"Kohlenhydrate",  hint:"1 Glas (150 ml)"},
+    {id:422, name:"Zwei Gläser Wein",            emoji:"🍷", kcal:250, cat:"Kohlenhydrate",  hint:"2 Gläser (300 ml)"},
+    {id:423, name:"Bier (0,5 l)",                emoji:"🍺", kcal:215, cat:"Kohlenhydrate",  hint:"1 großes Bier"},
+    {id:424, name:"Zwei Bier",                   emoji:"🍺", kcal:430, cat:"Kohlenhydrate",  hint:"2 × 0,5 l"},
+    {id:425, name:"Cola / Limo zum Essen",       emoji:"🥤", kcal:210, cat:"Kohlenhydrate",  hint:"2 Gläser (0,5 l)"},
+    // Nachtisch
+    {id:426, name:"Eis (2 Kugeln + Sahne)",      emoji:"🍨", kcal:320, cat:"Fette",          hint:"Dessert"},
+    {id:427, name:"Joghurt mit Früchten",        emoji:"🍓", kcal:145, cat:"Eiweiß",         hint:"Becher (150 g)"},
+    {id:428, name:"Schokolade nach dem Essen",   emoji:"🍫", kcal:265, cat:"Fette",          hint:"½ Tafel (50 g)"},
+    {id:429, name:"Kuchen / Torte",              emoji:"🎂", kcal:400, cat:"Fette",          hint:"1 Stück"},
+  ],
+};
+
+const MEALS = [null, "Frühstück", "Snacks & Getränke", "Mittagessen", "Abendessen"];
+let gender = 'm', actFactor = 1.55;
+let selected = {1: new Set(), 2: new Set(), 3: new Set(), 4: new Set()};
+
+function selectGender(g) {
+  gender = g;
+  document.getElementById('btn-m').classList.toggle('selected', g==='m');
+  document.getElementById('btn-f').classList.toggle('selected', g==='f');
+}
+function selAct(el) {
+  document.querySelectorAll('.act-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  actFactor = parseFloat(el.dataset.val);
+}
+function goPhase(n) {
+  document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+  document.getElementById('phase'+n).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  const badge = document.getElementById('hdr-badge');
+  if (n >= 1 && n <= 4) {
+    badge.style.display = 'block';
+    document.getElementById('hdr-step').textContent = n;
+  } else {
+    badge.style.display = 'none';
+  }
+  document.getElementById('prog-strip').style.width = [0,20,40,60,80,100][n]+'%';
+  if (n >= 1 && n <= 4) renderDots(n);
+}
+function renderDots(active) {
+  const el = document.getElementById('dots'+active);
+  if (!el) return;
+  el.innerHTML = [1,2,3,4].map(i =>
+    `<div class="step-dot ${i < active ? 'done' : i === active ? 'active' : ''}"></div>`
+  ).join('');
+}
+function renderGrid(phase) {
+  const grid = document.getElementById('grid'+phase);
+  grid.innerHTML = FOODS[phase].map(f => `
+    <div class="food-card${selected[phase].has(f.id)?' selected':''}" onclick="toggle(${phase},${f.id})">
+      <span class="fc-emoji">${f.emoji}</span>
+      <div class="fc-name">${f.name}</div>
+      <div class="fc-hint">${f.hint}</div>
+    </div>`).join('');
+  renderTray(phase);
+}
+function toggle(phase, id) {
+  selected[phase].has(id) ? selected[phase].delete(id) : selected[phase].add(id);
+  renderGrid(phase);
+}
+function renderTray(phase) {
+  const tray = document.getElementById('tray'+phase);
+  const ids = [...selected[phase]];
+  if (!ids.length) { tray.innerHTML = '<span class="tray-empty">Noch nichts ausgewählt</span>'; return; }
+  tray.innerHTML = ids.map(id => {
+    const f = FOODS[phase].find(x => x.id===id);
+    return `<span class="tray-tag">${f.emoji} ${f.name}</span>`;
+  }).join('');
+}
+
+// Mifflin-St-Jeor
+function calcBMR() {
+  const age = parseInt(document.getElementById('inp-age').value)||35;
+  const w   = parseFloat(document.getElementById('inp-weight').value)||72;
+  const h   = parseFloat(document.getElementById('inp-height').value)||172;
+  let bmr = gender==='m' ? 10*w + 6.25*h - 5*age + 5 : 10*w + 6.25*h - 5*age - 161;
+  return { bmr: Math.round(bmr), total: Math.round(bmr * actFactor) };
+}
+
+function showReveal() {
+  goPhase(5);
+  document.getElementById('prog-strip').style.width = '100%';
+  const allSelected = [1,2,3,4].flatMap(p =>
+    [...selected[p]].map(id => ({...FOODS[p].find(f=>f.id===id), phase:p}))
+  );
+  const totalKcal = allSelected.reduce((s,f) => s+f.kcal, 0);
+  const {bmr, total} = calcBMR();
+  const pct = Math.round((totalKcal/total)*100);
+  const barW = Math.min(pct, 150);
+
+  document.getElementById('reveal-hero').innerHTML = `
+    <div class="r-kcal">${totalKcal.toLocaleString('de-DE')} <small>kcal</small></div>
+    <div class="r-sub">Das ist dein Tag – jetzt kommt die Wahrheit 👀</div>
+    <div class="r-bar-wrap"><div class="r-bar-fill" style="width:0%" id="rbar"></div></div>
+    <div class="r-bar-labels"><span>0</span><span>Grundumsatz: ${bmr}</span><span>Bedarf: ${total} kcal</span></div>
+  `;
+  setTimeout(() => { const b=document.getElementById('rbar'); if(b) b.style.width=barW+'%'; }, 80);
+
+  const diff = totalKcal - total;
+  let vText, vClass;
+  if (pct < 70) {
+    vClass='low';
+    vText=`⚠️ Mit ${totalKcal} kcal liegst du deutlich unter deinem Tagesbedarf von ${total} kcal (${pct}%). Zu wenig essen über längere Zeit bremst den Stoffwechsel und kostet Energie und Konzentration.`;
+  } else if (pct <= 115) {
+    vClass='ok';
+    vText=`✅ Mit ${totalKcal} kcal bist du im grünen Bereich – ${pct}% deines Bedarfs von ${total} kcal. Gut ausbalanciert!`;
+  } else if (pct <= 140) {
+    vClass='high';
+    vText=`🟠 Mit ${totalKcal} kcal liegst du ${diff} kcal über deinem Tagesbedarf (${pct}%). Täglich gemacht wären das ca. ${Math.round(diff*30/7700*10)/10} kg im Monat.`;
+  } else {
+    vClass='high';
+    vText=`🔴 Mit ${totalKcal} kcal überschreitest du deinen Bedarf um ${diff} kcal (${pct}%). Das entspricht ${Math.round(diff*365/7700)} kg Körperfett im Jahr, wenn das jeden Tag so wäre.`;
+  }
+  document.getElementById('verdict-box').innerHTML = `<div class="verdict ${vClass}">${vText}</div>`;
+
+  const topFood = allSelected.filter(f=>f.kcal>0).sort((a,b)=>b.kcal-a.kcal)[0];
+  if (topFood) {
+    document.getElementById('fun-fact-box').innerHTML = `
+      <div class="fun-fact">🔍 <strong>Dein Kalorienbomber:</strong> ${topFood.emoji} ${topFood.name} mit <strong>${topFood.kcal} kcal</strong> –
+      das entspricht ca. ${Math.round(topFood.kcal/8)} Minuten Schwimmen oder ${Math.round(topFood.kcal/700*10)/10} Stunden Spazierengehen.</div>`;
+  }
+
+  const actLabels = {1.2:'kaum aktiv (×1,2)', 1.55:'mäßig aktiv (×1,55)', 1.725:'sehr aktiv (×1,725)'};
+  document.getElementById('bmr-card').innerHTML = `
+    <h3>Dein persönlicher Energiebedarf</h3>
+    <p style="font-size:0.7rem;color:var(--muted);margin-bottom:0.85rem">Berechnet mit der Mifflin-St-Jeor-Formel (aktueller Standard für Erwachsene)</p>
+    <div class="bmr-grid">
+      <div class="bmr-tile"><div class="val">${bmr.toLocaleString('de-DE')}<small> kcal</small></div><div class="lbl">Grundumsatz<br>(Körperfunktionen in Ruhe)</div></div>
+      <div class="bmr-tile"><div class="val">${total.toLocaleString('de-DE')}<small> kcal</small></div><div class="lbl">Tagesbedarf<br>${actLabels[actFactor]||''}</div></div>
+    </div>`;
+
+  const cats = ["Kohlenhydrate","Eiweiß","Fette","Vitamine","Wasser"];
+  const found = new Set(allSelected.map(f=>f.cat));
+  document.getElementById('nutrient-card').innerHTML = `
+    <h3>Nährstoffgruppen abgedeckt?</h3>
+    <div class="ngrid">${cats.map(c=>`<div class="npill ${found.has(c)?'ok':'miss'}">${found.has(c)?'✓':'✗'} ${c}</div>`).join('')}</div>`;
+
+  const byPhase = [1,2,3,4].map(p => ({
+    label: MEALS[p],
+    items: [...selected[p]].map(id=>FOODS[p].find(f=>f.id===id)),
+    sub: [...selected[p]].reduce((s,id)=>s+(FOODS[p].find(f=>f.id===id)?.kcal||0),0)
+  })).filter(p=>p.items.length);
+
+  let html = '<h3>Dein Tag im Detail</h3>';
+  byPhase.forEach(({label,items,sub}) => {
+    html += `<div class="meal-section"><h4>${label} – ${sub} kcal</h4><table class="rtable">
+      ${items.map(f=>`<tr><td><div class="fcell"><span>${f.emoji}</span><div><span>${f.name}</span><span class="fhint">${f.hint}</span></div></div></td><td>${f.kcal} kcal</td></tr>`).join('')}
+    </table></div>`;
+  });
+  if (!allSelected.length) html += '<p style="color:var(--muted);font-size:0.88rem">Du hast gar nichts ausgewählt!</p>';
+  document.getElementById('food-list-card').innerHTML = html;
+}
+
+[1,2,3,4].forEach(p => renderGrid(p));
+</script>
+</body>
+</html>
